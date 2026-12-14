@@ -1,0 +1,2229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Local Control Center v3 — 8 Local Projects</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <style>
+    :root {
+      --bg: #080a0f;
+      --bg-elevated: #0f131d;
+      --card: #121723;
+      --card-hover: #161d2c;
+      --border: #1e2638;
+      --border-strong: #2c3852;
+      --text: #eef2ff;
+      --text-dim: #94a3b8;
+      --text-muted: #64748b;
+      --green: #22c55e;
+      --green-bg: rgba(34, 197, 94, 0.12);
+      --green-border: rgba(34, 197, 94, 0.35);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --amber-border: rgba(245, 158, 11, 0.42);
+      --rose: #f43f5e;
+      --rose-bg: rgba(244, 63, 94, 0.12);
+      --rose-border: rgba(244, 63, 94, 0.35);
+      --blue: #38bdf8;
+      --blue-bg: rgba(56, 189, 248, 0.14);
+      --blue-border: rgba(56, 189, 248, 0.38);
+      --violet: #a78bfa;
+      --violet-bg: rgba(167, 139, 250, 0.14);
+      --violet-border: rgba(167, 139, 250, 0.38);
+      --gray-dot: #475569;
+      --radius: 14px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, system-ui, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    body {
+      background:
+        radial-gradient(900px 420px at 15% -10%, rgba(56, 189, 248, 0.08), transparent 60%),
+        radial-gradient(800px 380px at 85% -10%, rgba(34, 197, 94, 0.06), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      min-height: 100vh;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(8, 10, 15, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 13px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      border: 1px solid var(--border-strong);
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--blue);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--text);
+    }
+
+    .brand-ver {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #c4b5fd;
+      background: var(--violet-bg);
+      border: 1px solid var(--violet-border);
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .top-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Running Counter Pill */
+    .counter-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .counter-pill.active {
+      border-color: var(--green-border);
+      background: rgba(34, 197, 94, 0.08);
+    }
+
+    .counter-ram {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--text-dim);
+      font-weight: 600;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--gray-dot);
+      flex-shrink: 0;
+    }
+
+    .dot.running {
+      background: var(--green);
+      box-shadow: 0 0 8px rgba(34, 197, 94, 0.75);
+    }
+
+    .dot.partial {
+      background: var(--amber);
+      box-shadow: 0 0 8px rgba(245, 158, 11, 0.65);
+    }
+
+    /* Quota Pill */
+    .quota-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-dim);
+      white-space: nowrap;
+    }
+
+    .quota-tag {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--blue);
+      background: var(--blue-bg);
+      padding: 2px 6px;
+      border-radius: 6px;
+      letter-spacing: 0.02em;
+    }
+
+    .quota-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .quota-sep {
+      width: 1px;
+      height: 14px;
+      background: var(--border-strong);
+    }
+
+    .quota-model {
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 11.5px;
+    }
+
+    .quota-val {
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 11.5px;
+    }
+
+    .quota-val.ok { color: var(--green); }
+    .quota-val.warn { color: var(--amber); }
+    .quota-val.low { color: var(--rose); }
+
+    .quota-reset {
+      color: var(--text-muted);
+      font-family: var(--mono);
+      font-size: 11px;
+    }
+
+    /* Buttons */
+    button, .btn-link {
+      font-family: var(--sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: #171e2e;
+      color: var(--text);
+      padding: 7px 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: background 0.14s ease, border-color 0.14s ease, opacity 0.14s ease, transform 0.08s ease;
+      user-select: none;
+    }
+
+    button:focus-visible, .btn-link:focus-visible {
+      outline: 2px solid var(--blue);
+      outline-offset: 2px;
+    }
+
+    button:hover:not(:disabled), .btn-link:hover:not(.disabled) {
+      background: #1e273c;
+      border-color: var(--border-strong);
+    }
+
+    button:active:not(:disabled), .btn-link:active:not(.disabled) {
+      transform: translateY(1px);
+    }
+
+    button:disabled, .btn-link.disabled {
+      opacity: 0.36;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    .btn-start {
+      background: var(--green-bg);
+      border-color: var(--green-border);
+      color: #86efac;
+    }
+
+    .btn-start:hover:not(:disabled) {
+      background: rgba(34, 197, 94, 0.22);
+      border-color: rgba(34, 197, 94, 0.55);
+    }
+
+    .btn-stop {
+      background: var(--rose-bg);
+      border-color: var(--rose-border);
+      color: #fda4af;
+    }
+
+    .btn-stop:hover:not(:disabled) {
+      background: rgba(244, 63, 94, 0.22);
+      border-color: rgba(244, 63, 94, 0.55);
+    }
+
+    .btn-open {
+      background: var(--blue-bg);
+      border-color: var(--blue-border);
+      color: #7dd3fc;
+    }
+
+    .btn-open:hover:not(.disabled) {
+      background: rgba(56, 189, 248, 0.24);
+      border-color: rgba(56, 189, 248, 0.6);
+    }
+
+    .btn-lan {
+      padding: 6px 9px;
+      font-size: 11.5px;
+      font-family: var(--mono);
+      background: rgba(148, 163, 184, 0.08);
+      border-color: var(--border);
+      color: var(--text-dim);
+    }
+
+    .btn-lan.active {
+      background: var(--amber-bg);
+      border-color: var(--amber-border);
+      color: #fcd34d;
+    }
+
+    .btn-lan:hover:not(:disabled) {
+      border-color: var(--amber-border);
+      color: #fde68a;
+    }
+
+    .btn-qr {
+      padding: 6px 9px;
+      font-size: 11.5px;
+      background: var(--amber-bg);
+      border-color: var(--amber-border);
+      color: #fde68a;
+    }
+
+    .btn-qr:hover:not(:disabled) {
+      background: rgba(245, 158, 11, 0.24);
+      border-color: rgba(245, 158, 11, 0.65);
+    }
+
+    .btn-json {
+      padding: 6px 11px;
+      font-size: 12px;
+      color: var(--text-dim);
+      background: var(--bg-elevated);
+      border-color: var(--border);
+    }
+
+    .btn-json:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .btn-logs {
+      margin-left: auto;
+      padding: 7px 10px;
+      color: var(--text-dim);
+      background: transparent;
+      border-color: transparent;
+      font-size: 12px;
+    }
+
+    .btn-logs:hover:not(:disabled) {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.05);
+      border-color: var(--border);
+    }
+
+    .btn-stop-all {
+      padding: 6px 12px;
+      font-size: 12.5px;
+    }
+
+    /* Main Container */
+    main {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 18px 20px 44px;
+    }
+
+    /* Presets Strip */
+    .presets-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .presets-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-right: 2px;
+    }
+
+    .preset-pill {
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .preset-pill:hover:not(:disabled) {
+      background: var(--card-hover);
+      border-color: var(--blue-border);
+    }
+
+    .preset-pill.live {
+      background: rgba(34, 197, 94, 0.1);
+      border-color: var(--green-border);
+    }
+
+    .preset-pill.live:hover:not(:disabled) {
+      background: rgba(244, 63, 94, 0.14);
+      border-color: var(--rose-border);
+    }
+
+    .preset-count {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-dim);
+    }
+
+    .preset-pill.live .preset-count {
+      background: var(--green-bg);
+      color: #86efac;
+    }
+
+    .preset-pill.live:hover:not(:disabled) .preset-count {
+      background: var(--rose-bg);
+      color: #fda4af;
+    }
+
+    /* Bridge Info Strip */
+    .bridge-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.07), rgba(56, 189, 248, 0.06));
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+      font-size: 12.5px;
+    }
+
+    .bridge-strip.ready {
+      border-color: var(--green-border);
+      background: linear-gradient(90deg, rgba(34, 197, 94, 0.09), rgba(56, 189, 248, 0.07));
+    }
+
+    .bridge-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .bridge-title {
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .bridge-status {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(100, 116, 139, 0.16);
+      color: var(--text-dim);
+      border: 1px solid rgba(100, 116, 139, 0.28);
+    }
+
+    .bridge-status.ready {
+      background: var(--green-bg);
+      color: #86efac;
+      border-color: var(--green-border);
+    }
+
+    .bridge-status.partial {
+      background: var(--amber-bg);
+      color: #fcd34d;
+      border-color: var(--amber-border);
+    }
+
+    .bridge-desc {
+      color: var(--text-dim);
+      font-size: 12px;
+    }
+
+    .bridge-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .bridge-btn {
+      padding: 5px 10px;
+      font-size: 11.5px;
+      border-radius: 8px;
+    }
+
+    /* Filter & Quick Search Row */
+    .toolbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .filter-pills {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px;
+      border-radius: 10px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+    }
+
+    .filter-pill {
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-dim);
+    }
+
+    .filter-pill:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.04);
+      border-color: transparent;
+    }
+
+    .filter-pill.active {
+      background: #1a2234;
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .search-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: min(280px, 100%);
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 7px 28px 7px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 12.5px;
+      outline: none;
+      transition: border-color 0.14s ease;
+    }
+
+    .search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .search-input:focus {
+      border-color: var(--blue-border);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 5px;
+      padding: 2px 6px;
+      font-size: 11px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: 6px;
+      display: none;
+    }
+
+    .search-clear.visible {
+      display: inline-flex;
+    }
+
+    .search-clear:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    /* App Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 36px 20px;
+      border-radius: var(--radius);
+      background: var(--card);
+      border: 1px dashed var(--border-strong);
+      color: var(--text-dim);
+      font-size: 13px;
+    }
+
+    @media (max-width: 820px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      .quota-pill {
+        white-space: normal;
+        border-radius: 12px;
+      }
+      .search-wrap {
+        width: 100%;
+      }
+    }
+
+    /* Project Card */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transition: border-color 0.16s ease, background 0.16s ease;
+    }
+
+    .card:hover {
+      background: var(--card-hover);
+      border-color: var(--border-strong);
+    }
+
+    .card.is-running {
+      border-color: rgba(34, 197, 94, 0.32);
+      box-shadow: 0 0 0 1px rgba(34, 197, 94, 0.08);
+    }
+
+    .card.is-lan-warn {
+      border-color: rgba(245, 158, 11, 0.45);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .app-icon {
+      width: 54px;
+      height: 54px;
+      border-radius: 12px;
+      object-fit: cover;
+      background: #0b0f19;
+      border: 1px solid var(--border-strong);
+      flex-shrink: 0;
+    }
+
+    .app-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .app-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+
+    .app-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+
+    .app-name {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ver-badge {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 6px;
+      letter-spacing: 0.02em;
+    }
+
+    .ver-badge.v3 {
+      color: #c4b5fd;
+      background: var(--violet-bg);
+      border: 1px solid var(--violet-border);
+    }
+
+    .ver-badge.v2 {
+      color: var(--text-dim);
+      background: rgba(148, 163, 184, 0.1);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+    }
+
+    .port-pill {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-dim);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      padding: 1px 7px;
+      border-radius: 6px;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      padding: 3px 8px;
+      border-radius: 999px;
+      flex-shrink: 0;
+      background: rgba(100, 116, 139, 0.14);
+      color: var(--text-muted);
+      border: 1px solid rgba(100, 116, 139, 0.25);
+    }
+
+    .status-badge.running {
+      background: var(--green-bg);
+      color: #86efac;
+      border-color: var(--green-border);
+    }
+
+    .app-tagline {
+      font-size: 13px;
+      color: var(--text-dim);
+      margin-bottom: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .app-highlights {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .telemetry-chip {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #86efac;
+      background: rgba(34, 197, 94, 0.1);
+      border: 1px solid rgba(34, 197, 94, 0.28);
+      padding: 1px 7px;
+      border-radius: 6px;
+    }
+
+    .ext-chip {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--blue);
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 1px 6px;
+      border-radius: 5px;
+    }
+
+    .lan-warn-chip {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #fde68a;
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      padding: 1px 7px;
+      border-radius: 5px;
+    }
+
+    .bridge-chip {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: #fcd34d;
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+      padding: 1px 6px;
+      border-radius: 5px;
+    }
+
+    .card-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      border-top: 1px solid rgba(30, 38, 56, 0.75);
+      padding-top: 12px;
+    }
+
+    /* Footer hint */
+    .footer-note {
+      margin-top: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 4, 10, 0.74);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: min(760px, 100%);
+      max-height: 82vh;
+      background: #0d111a;
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .modal.modal-qr {
+      width: min(440px, 100%);
+    }
+
+    .modal-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .modal-sub {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .log-body {
+      padding: 14px 16px;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.55;
+      color: #cbd5e1;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      min-height: 180px;
+      max-height: 58vh;
+      background: #07090e;
+    }
+
+    .log-empty {
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    .qr-body {
+      padding: 18px 18px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      text-align: center;
+    }
+
+    .qr-warn-banner {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      color: #fde68a;
+      font-size: 12px;
+      text-align: left;
+    }
+
+    .qr-frame {
+      background: #ffffff;
+      padding: 12px;
+      border-radius: 12px;
+      display: inline-flex;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    .qr-url-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #07090e;
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      padding: 8px 10px;
+    }
+
+    .qr-url-text {
+      flex: 1;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      color: #7dd3fc;
+      text-align: left;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      background: #131927;
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 500;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      z-index: 60;
+      max-width: 440px;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .toast.error {
+      border-color: var(--rose-border);
+      color: #fecdd3;
+    }
+
+    .toast.ok {
+      border-color: var(--green-border);
+      color: #bbf7d0;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark">⚡</div>
+        <div>
+          <div class="brand-row">
+            <div class="brand-title">Local Control Center</div>
+            <span class="brand-ver">v3</span>
+          </div>
+          <div class="brand-sub">8 Projects · Loopback Hardened · 1-Click Presets &amp; Telemetry</div>
+        </div>
+      </div>
+
+      <div class="top-controls">
+        <div id="runningCounter" class="counter-pill">
+          <span id="runningCounterDot" class="dot"></span>
+          <span id="runningCounterText">0 / 8 running</span>
+          <span id="runningCounterRam" class="counter-ram" hidden></span>
+        </div>
+
+        <div id="quotaPill" class="quota-pill" title="Read-only A7 model quota remaining &amp; reset countdown">
+          <span class="quota-tag">A7</span>
+          <span class="quota-model">Loading…</span>
+        </div>
+
+        <a
+          class="btn-link btn-json"
+          href="/api/mission-status"
+          target="_blank"
+          rel="noopener noreferrer"
+          title="Open workspace mission-status.json in a new tab"
+        >{} Mission Status JSON</a>
+
+        <button id="stopAllBtn" class="btn-stop btn-stop-all" disabled>■ Stop All</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="presets-bar" aria-label="One-click ecosystem presets">
+      <span class="presets-label">1-Click Presets</span>
+      <div id="presetsContainer" style="display: contents;"></div>
+    </section>
+
+    <section id="bridgeStrip" class="bridge-strip" aria-label="Dawn Rider to Log Pose Bridge status">
+      <div class="bridge-left">
+        <span id="bridgeDot" class="dot"></span>
+        <span class="bridge-title">🌅 Dawn Rider (:4175) → Log Pose (:4242) Bridge</span>
+        <span id="bridgeStatus" class="bridge-status">IDLE</span>
+        <span id="bridgeDesc" class="bridge-desc">Dawn Rider sunrise rides &amp; ACL check-ins sync into Log Pose daily habits.</span>
+      </div>
+      <div class="bridge-actions">
+        <button id="bridgeLaunchBtn" type="button" class="btn-start bridge-btn" data-preset="morning" data-preset-action="start">▶ Launch Bridge</button>
+        <a id="bridgeSourceLink" class="btn-link btn-open bridge-btn" href="http://127.0.0.1:4175" target="_blank" rel="noopener noreferrer" hidden>Dawn Rider ↗</a>
+        <a id="bridgeTargetLink" class="btn-link btn-open bridge-btn" href="http://127.0.0.1:4242" target="_blank" rel="noopener noreferrer" hidden>Log Pose ↗</a>
+      </div>
+    </section>
+
+    <section class="toolbar-row" aria-label="Filter and search apps">
+      <div class="filter-pills" role="tablist">
+        <button id="filterAllBtn" type="button" class="filter-pill active" role="tab" aria-selected="true">All (8)</button>
+        <button id="filterRunningBtn" type="button" class="filter-pill" role="tab" aria-selected="false">Running (0)</button>
+      </div>
+
+      <div class="search-wrap">
+        <input
+          id="searchInput"
+          class="search-input"
+          type="search"
+          placeholder="Quick filter (name, port, v3, lan…)"
+          autocomplete="off"
+          aria-label="Filter apps"
+        />
+        <button id="searchClearBtn" class="search-clear" type="button" title="Clear search">✕</button>
+      </div>
+    </section>
+
+    <!-- No aria-live on appGrid so 3s telemetry updates never spam screen readers or steal focus -->
+    <div id="appGrid" class="grid">
+      <div id="emptyState" class="empty-state" hidden></div>
+    </div>
+
+    <div class="footer-note">
+      <span id="syncNote">Live port probe &amp; telemetry every 3s</span>
+      <span>127.0.0.1:4000 · Control Center v3 · Zero-Dependency Node ESM</span>
+    </div>
+  </main>
+
+  <div id="logsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="logsModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <div id="logsModalTitle" class="modal-title">Logs</div>
+          <div id="logsModalSub" class="modal-sub"></div>
+        </div>
+        <button id="closeLogsBtn" type="button">Close</button>
+      </div>
+      <pre id="logsContent" class="log-body"></pre>
+    </div>
+  </div>
+
+  <div id="qrModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="qrModalTitle">
+    <div class="modal modal-qr">
+      <div class="modal-header">
+        <div>
+          <div id="qrModalTitle" class="modal-title">LAN Phone QR</div>
+          <div id="qrModalSub" class="modal-sub">0.0.0.0 LAN Bind</div>
+        </div>
+        <button id="closeQrBtn" type="button">Close</button>
+      </div>
+      <div class="qr-body">
+        <div id="qrWarnBanner" class="qr-warn-banner">
+          ⚠ <strong>LAN Bind (0.0.0.0)</strong>: reachable by devices on your local Wi-Fi/LAN. Toggle LAN off on the card to return to loopback-only (127.0.0.1).
+        </div>
+        <div id="qrSvgHost" class="qr-frame" aria-label="QR Code for LAN URL"></div>
+        <div class="qr-url-row">
+          <span id="qrUrlText" class="qr-url-text"></span>
+          <button id="copyQrUrlBtn" type="button" class="btn-open" style="padding: 5px 10px; font-size: 11.5px;">Copy</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module">
+    const CSRF_HEADER = { 'X-Control-Center-Request': '1' };
+
+    const appGrid = document.getElementById('appGrid');
+    const emptyStateEl = document.getElementById('emptyState');
+    const presetsContainer = document.getElementById('presetsContainer');
+    const bridgeStrip = document.getElementById('bridgeStrip');
+    const bridgeDot = document.getElementById('bridgeDot');
+    const bridgeStatusEl = document.getElementById('bridgeStatus');
+    const bridgeDescEl = document.getElementById('bridgeDesc');
+    const bridgeLaunchBtn = document.getElementById('bridgeLaunchBtn');
+    const bridgeSourceLink = document.getElementById('bridgeSourceLink');
+    const bridgeTargetLink = document.getElementById('bridgeTargetLink');
+
+    const runningCounter = document.getElementById('runningCounter');
+    const runningCounterDot = document.getElementById('runningCounterDot');
+    const runningCounterText = document.getElementById('runningCounterText');
+    const runningCounterRam = document.getElementById('runningCounterRam');
+    const quotaPill = document.getElementById('quotaPill');
+    const stopAllBtn = document.getElementById('stopAllBtn');
+    const filterAllBtn = document.getElementById('filterAllBtn');
+    const filterRunningBtn = document.getElementById('filterRunningBtn');
+    const searchInput = document.getElementById('searchInput');
+    const searchClearBtn = document.getElementById('searchClearBtn');
+    const syncNote = document.getElementById('syncNote');
+
+    const logsModal = document.getElementById('logsModal');
+    const logsModalTitle = document.getElementById('logsModalTitle');
+    const logsModalSub = document.getElementById('logsModalSub');
+    const logsContent = document.getElementById('logsContent');
+    const closeLogsBtn = document.getElementById('closeLogsBtn');
+
+    const qrModal = document.getElementById('qrModal');
+    const qrModalTitle = document.getElementById('qrModalTitle');
+    const qrModalSub = document.getElementById('qrModalSub');
+    const qrWarnBanner = document.getElementById('qrWarnBanner');
+    const qrSvgHost = document.getElementById('qrSvgHost');
+    const qrUrlText = document.getElementById('qrUrlText');
+    const copyQrUrlBtn = document.getElementById('copyQrUrlBtn');
+    const closeQrBtn = document.getElementById('closeQrBtn');
+
+    const toastEl = document.getElementById('toast');
+
+    const DEFAULT_PRESETS = [
+      { id: 'gaming', name: 'Gaming & Stream Mode', icon: '🎮', appIds: ['zeroframe', 'grand-line-stream-kit', 'hammonds-arena'] },
+      { id: 'morning', name: 'Morning Routine Mode', icon: '🌅', appIds: ['log-pose', 'dawn-rider-chennai'] },
+      { id: 'lab', name: 'Lab Demo Mode', icon: '🔬', appIds: ['dentobot-glassbox', 'log-pose'] },
+    ];
+
+    let appsState = [];
+    let presetsState = DEFAULT_PRESETS;
+    let bridgeState = null;
+    let totalRamMb = 0;
+    let ramStale = false;
+    let activeFilter = 'all';
+    let searchQuery = '';
+
+    // Ref-counted busy state so overlapping presets sharing log-pose never prematurely unbusy it
+    const busyAppCounts = new Map();
+    const busyPresets = new Map(); // presetId -> 'start' | 'stop'
+    let stopAllBusy = false;
+    let activeLogsAppId = null;
+    let activeQrUrl = '';
+    let toastTimer = null;
+    let lastQuotaSignature = '';
+
+    // Serialized polling state (monotonic sequence counter + AbortController)
+    let appsFetchSeq = 0;
+    let appsFetchController = null;
+    let refreshInFlight = false;
+
+    // Keyed DOM registries for focus-preserving in-place DOM diffing
+    const cardRegistry = new Map();
+    const presetRegistry = new Map();
+
+    function incBusyApp(id) {
+      busyAppCounts.set(id, (busyAppCounts.get(id) || 0) + 1);
+    }
+
+    function decBusyApp(id) {
+      const next = (busyAppCounts.get(id) || 0) - 1;
+      if (next <= 0) busyAppCounts.delete(id);
+      else busyAppCounts.set(id, next);
+    }
+
+    function isAppBusy(id) {
+      return (busyAppCounts.get(id) || 0) > 0;
+    }
+
+    function setTextIfChanged(el, text) {
+      if (el.textContent !== text) el.textContent = text;
+    }
+
+    function setAttrIfChanged(el, name, value) {
+      if (el.getAttribute(name) !== value) el.setAttribute(name, value);
+    }
+
+    function apiPost(url, body) {
+      const headers = { ...CSRF_HEADER };
+      const init = { method: 'POST', headers, cache: 'no-store' };
+      if (body !== undefined) {
+        headers['Content-Type'] = 'application/json';
+        init.body = JSON.stringify(body);
+      }
+      return fetch(url, init);
+    }
+
+    function showToast(msg, kind = 'ok') {
+      clearTimeout(toastTimer);
+      toastEl.textContent = msg;
+      toastEl.className = `toast show ${kind}`;
+      toastTimer = setTimeout(() => {
+        toastEl.classList.remove('show');
+      }, 3600);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatUptime(sec) {
+      if (typeof sec !== 'number' || !Number.isFinite(sec) || sec < 0) return '';
+      if (sec < 60) return `${sec}s`;
+      const mins = Math.floor(sec / 60);
+      if (mins < 60) return `${mins}m`;
+      const hours = Math.floor(mins / 60);
+      const remMins = mins % 60;
+      if (hours < 24) return remMins > 0 ? `${hours}h ${remMins}m` : `${hours}h`;
+      const days = Math.floor(hours / 24);
+      const remHours = hours % 24;
+      return remHours > 0 ? `${days}d ${remHours}h` : `${days}d`;
+    }
+
+    function formatTelemetry(app) {
+      if (app.status !== 'running' || !app.managed) return '';
+      const parts = [];
+      if (typeof app.uptimeSec === 'number') {
+        parts.push(`UP ${formatUptime(app.uptimeSec)}`);
+      }
+      if (typeof app.ramMb === 'number' && app.ramMb > 0) {
+        parts.push(`${app.ramMb} MB${app.ramStale ? '*' : ''}`);
+      }
+      return parts.join(' · ');
+    }
+
+    function formatCountdown(iso) {
+      if (!iso) return '';
+      const diffMs = Date.parse(iso) - Date.now();
+      if (!Number.isFinite(diffMs) || diffMs <= 0) return 'now';
+      const totalMin = Math.floor(diffMs / 60000);
+      if (totalMin < 60) return `${totalMin}m`;
+      const hours = Math.floor(totalMin / 60);
+      const mins = totalMin % 60;
+      if (hours < 24) return mins > 0 ? `${hours}h ${mins}m` : `${hours}h`;
+      const days = Math.floor(hours / 24);
+      const remHours = hours % 24;
+      return remHours > 0 ? `${days}d ${remHours}h` : `${days}d`;
+    }
+
+    function pctClass(pct) {
+      if (pct >= 50) return 'ok';
+      if (pct >= 20) return 'warn';
+      return 'low';
+    }
+
+    function formatPct(pct) {
+      if (typeof pct !== 'number') return '—';
+      return `${Math.round(pct)}%`;
+    }
+
+    /**
+     * Pure zero-dependency ISO/IEC 18004 QR Code SVG generator (Versions 1–4, ECC Level L, Byte mode).
+     * Runs 100% offline for LAN URL sharing to phones.
+     */
+    function generateQrSvg(text, pixelSize = 200) {
+      const bytes = Array.from(new TextEncoder().encode(text));
+      const versions = [
+        { v: 1, size: 21, dataCw: 19, ecCw: 7, align: [] },
+        { v: 2, size: 25, dataCw: 34, ecCw: 10, align: [18] },
+        { v: 3, size: 29, dataCw: 55, ecCw: 15, align: [22] },
+        { v: 4, size: 33, dataCw: 80, ecCw: 20, align: [26] },
+      ];
+      const spec = versions.find((s) => bytes.length <= s.dataCw - 2);
+      if (!spec) {
+        return `<div style="padding:16px;color:#0f172a;font-size:12px;">URL too long for QR</div>`;
+      }
+
+      // GF(256) log/exp tables with primitive polynomial 0x11d
+      const gfExp = new Uint8Array(512);
+      const gfLog = new Uint8Array(256);
+      let x = 1;
+      for (let i = 0; i < 255; i++) {
+        gfExp[i] = x;
+        gfLog[x] = i;
+        x = (x << 1) ^ (x & 0x80 ? 0x11d : 0);
+      }
+      for (let i = 255; i < 512; i++) gfExp[i] = gfExp[i - 255];
+      const gfMul = (a, b) => (a === 0 || b === 0 ? 0 : gfExp[gfLog[a] + gfLog[b]]);
+
+      // Build Reed-Solomon generator polynomial of degree ecCw
+      let gen = [1];
+      for (let i = 0; i < spec.ecCw; i++) {
+        const next = new Array(gen.length + 1).fill(0);
+        const root = gfExp[i];
+        for (let j = 0; j < gen.length; j++) {
+          next[j] ^= gen[j];
+          next[j + 1] ^= gfMul(gen[j], root);
+        }
+        gen = next;
+      }
+
+      // Encode data bitstream: Byte mode (0100) + 8-bit length + bytes + terminator + pad bytes
+      const bits = [];
+      const pushBits = (val, len) => {
+        for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1);
+      };
+      pushBits(0b0100, 4);
+      pushBits(bytes.length, 8);
+      for (const b of bytes) pushBits(b, 8);
+      const totalDataBits = spec.dataCw * 8;
+      const termLen = Math.min(4, totalDataBits - bits.length);
+      pushBits(0, termLen);
+      while (bits.length % 8 !== 0) bits.push(0);
+
+      const dataBytes = [];
+      for (let i = 0; i < bits.length; i += 8) {
+        let byte = 0;
+        for (let b = 0; b < 8; b++) byte = (byte << 1) | bits[i + b];
+        dataBytes.push(byte);
+      }
+      const padCycle = [0xec, 0x11];
+      let pIdx = 0;
+      while (dataBytes.length < spec.dataCw) {
+        dataBytes.push(padCycle[pIdx++ & 1]);
+      }
+
+      // Compute Reed-Solomon EC codewords
+      const ec = new Array(spec.ecCw).fill(0);
+      for (const d of dataBytes) {
+        const factor = d ^ ec[0];
+        ec.shift();
+        ec.push(0);
+        if (factor !== 0) {
+          for (let j = 0; j < spec.ecCw; j++) {
+            ec[j] ^= gfMul(gen[j + 1], factor);
+          }
+        }
+      }
+      const codewords = [...dataBytes, ...ec];
+
+      // Construct module matrix
+      const N = spec.size;
+      const mat = Array.from({ length: N }, () => new Int8Array(N).fill(-1));
+      const func = Array.from({ length: N }, () => new Uint8Array(N));
+
+      const setFunc = (r, c, val) => {
+        if (r >= 0 && r < N && c >= 0 && c < N) {
+          mat[r][c] = val ? 1 : 0;
+          func[r][c] = 1;
+        }
+      };
+
+      // Finder patterns + separators
+      const drawFinder = (r0, c0) => {
+        for (let r = -1; r <= 7; r++) {
+          for (let c = -1; c <= 7; c++) {
+            const inside = r >= 0 && r <= 6 && c >= 0 && c <= 6;
+            const dark =
+              inside &&
+              (r === 0 || r === 6 || c === 0 || c === 6 || (r >= 2 && r <= 4 && c >= 2 && c <= 4));
+            setFunc(r0 + r, c0 + c, dark);
+          }
+        }
+      };
+      drawFinder(0, 0);
+      drawFinder(0, N - 7);
+      drawFinder(N - 7, 0);
+
+      // Alignment pattern (Versions 2-4 have a single center at [size-7, size-7])
+      for (const center of spec.align) {
+        for (let r = -2; r <= 2; r++) {
+          for (let c = -2; c <= 2; c++) {
+            const dark = Math.max(Math.abs(r), Math.abs(c)) !== 1;
+            setFunc(center + r, center + c, dark);
+          }
+        }
+      }
+
+      // Timing patterns
+      for (let i = 8; i < N - 8; i++) {
+        if (!func[6][i]) setFunc(6, i, i % 2 === 0);
+        if (!func[i][6]) setFunc(i, 6, i % 2 === 0);
+      }
+
+      // Dark module + reserve format info strips
+      setFunc(4 * spec.v + 9, 8, true);
+      for (let i = 0; i <= 8; i++) {
+        if (!func[8][i]) func[8][i] = 1;
+        if (!func[i][8]) func[i][8] = 1;
+      }
+      for (let i = N - 8; i < N; i++) {
+        if (!func[8][i]) func[8][i] = 1;
+        if (!func[i][8]) func[i][8] = 1;
+      }
+
+      // Place codeword bits in zigzag columns right-to-left
+      let cwBitIdx = 0;
+      const totalBits = codewords.length * 8;
+      let upward = true;
+      for (let col = N - 1; col > 0; col -= 2) {
+        if (col === 6) col--;
+        for (let step = 0; step < N; step++) {
+          const r = upward ? N - 1 - step : step;
+          for (let dc = 0; dc < 2; dc++) {
+            const c = col - dc;
+            if (func[r][c]) continue;
+            let bit = 0;
+            if (cwBitIdx < totalBits) {
+              bit = (codewords[cwBitIdx >>> 3] >>> (7 - (cwBitIdx & 7))) & 1;
+              cwBitIdx++;
+            }
+            mat[r][c] = bit;
+          }
+        }
+        upward = !upward;
+      }
+
+      // Apply Mask 0: (r + c) % 2 === 0 (ECC Level L = 01, Mask 0 = 000 -> 5-bit data = 01000)
+      // Precomputed BCH(15,5) + XOR 0x5412 for (L=01, Mask=000) = 0x77C4 (111011111000100)
+      for (let r = 0; r < N; r++) {
+        for (let c = 0; c < N; c++) {
+          if (!func[r][c] && (r + c) % 2 === 0) {
+            mat[r][c] ^= 1;
+          }
+        }
+      }
+
+      const formatBits = 0x77c4;
+      const fBit = (idx) => (formatBits >>> idx) & 1;
+      const fmtCoords1 = [
+        [8, 0], [8, 1], [8, 2], [8, 3], [8, 4], [8, 5], [8, 7], [8, 8],
+        [7, 8], [5, 8], [4, 8], [3, 8], [2, 8], [1, 8], [0, 8],
+      ];
+      const fmtCoords2 = [
+        [N - 1, 8], [N - 2, 8], [N - 3, 8], [N - 4, 8], [N - 5, 8], [N - 6, 8], [N - 7, 8],
+        [8, N - 8], [8, N - 7], [8, N - 6], [8, N - 5], [8, N - 4], [8, N - 3], [8, N - 2], [8, N - 1],
+      ];
+      for (let i = 0; i < 15; i++) {
+        const bit = fBit(14 - i);
+        const [r1, c1] = fmtCoords1[i];
+        const [r2, c2] = fmtCoords2[i];
+        mat[r1][c1] = bit;
+        mat[r2][c2] = bit;
+      }
+
+      const quiet = 2;
+      const view = N + quiet * 2;
+      const rects = [];
+      for (let r = 0; r < N; r++) {
+        for (let c = 0; c < N; c++) {
+          if (mat[r][c] === 1) {
+            rects.push(`<rect x="${c + quiet}" y="${r + quiet}" width="1" height="1"/>`);
+          }
+        }
+      }
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="${pixelSize}" height="${pixelSize}" viewBox="0 0 ${view} ${view}" shape-rendering="crispEdges"><rect width="${view}" height="${view}" fill="#ffffff"/><g fill="#080a0f">${rects.join('')}</g></svg>`;
+    }
+
+    function renderQuotaSegment(shortName, data) {
+      if (!data) return '';
+      const parts = [];
+      if (data.fiveHour) {
+        const cd = formatCountdown(data.fiveHour.resetAt);
+        parts.push(
+          `<span class="quota-val ${pctClass(data.fiveHour.remainingPct)}">5h ${formatPct(data.fiveHour.remainingPct)}</span>` +
+          (cd ? `<span class="quota-reset">(${cd})</span>` : '')
+        );
+      }
+      if (data.weekly) {
+        const cd = formatCountdown(data.weekly.resetAt);
+        parts.push(
+          `<span class="quota-val ${pctClass(data.weekly.remainingPct)}">Wk ${formatPct(data.weekly.remainingPct)}</span>` +
+          (cd ? `<span class="quota-reset">(${cd})</span>` : '')
+        );
+      }
+      if (parts.length === 0) return '';
+      return `<span class="quota-group"><span class="quota-model">${shortName}</span>${parts.join(' ')}</span>`;
+    }
+
+    function renderQuota(quota) {
+      let nextHtml;
+      if (!quota || !quota.available || !quota.models) {
+        nextHtml = `<span class="quota-tag">A7</span><span class="quota-model">Unavailable</span>`;
+      } else {
+        const g = renderQuotaSegment('G4', quota.models['gemini-4-neon-high']);
+        const c = renderQuotaSegment('Opus', quota.models['claude-opus-5-5-high']);
+        const segments = [g, c].filter(Boolean);
+        nextHtml = segments.length === 0
+          ? `<span class="quota-tag">A7</span><span class="quota-model">Unavailable</span>`
+          : `<span class="quota-tag">${escapeHtml(quota.label || 'A7')}</span>${segments.join('<span class="quota-sep"></span>')}`;
+      }
+      if (nextHtml !== lastQuotaSignature) {
+        lastQuotaSignature = nextHtml;
+        quotaPill.innerHTML = nextHtml;
+      }
+    }
+
+    function ensurePresetNode(preset) {
+      if (presetRegistry.has(preset.id)) {
+        return presetRegistry.get(preset.id);
+      }
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'preset-pill';
+      btn.dataset.preset = preset.id;
+      btn.dataset.presetAction = 'start';
+
+      const labelEl = document.createElement('span');
+      const countEl = document.createElement('span');
+      countEl.className = 'preset-count';
+
+      btn.append(labelEl, countEl);
+      presetsContainer.appendChild(btn);
+
+      const refs = { btn, labelEl, countEl };
+      presetRegistry.set(preset.id, refs);
+      return refs;
+    }
+
+    function renderPresets() {
+      const statusById = new Map(appsState.map((a) => [a.id, a]));
+      for (const preset of presetsState) {
+        const refs = ensurePresetNode(preset);
+        const total = preset.appIds.length;
+        const running = preset.appIds.filter((id) => statusById.get(id)?.status === 'running').length;
+        const allRunning = total > 0 && running === total;
+        const busyMode = busyPresets.get(preset.id) || null;
+        const appNames = preset.appIds.map((id) => statusById.get(id)?.name || id).join(' + ');
+
+        const action = allRunning ? 'stop' : 'start';
+        refs.btn.classList.toggle('live', allRunning);
+        refs.btn.dataset.presetAction = action;
+        refs.btn.disabled = Boolean(busyMode) || stopAllBusy;
+        const title = allRunning
+          ? `LIVE (${appNames}) — click to stop ${preset.name}`
+          : (preset.description || appNames);
+        setAttrIfChanged(refs.btn, 'title', title);
+        setAttrIfChanged(refs.btn, 'aria-pressed', String(allRunning));
+
+        setTextIfChanged(refs.labelEl, `${preset.icon || '⚡'} ${preset.name}`);
+        let badgeText;
+        if (busyMode === 'start') badgeText = 'Launching…';
+        else if (busyMode === 'stop') badgeText = 'Stopping…';
+        else if (allRunning) badgeText = 'LIVE · ■ Stop';
+        else badgeText = `${running}/${total}`;
+        setTextIfChanged(refs.countEl, badgeText);
+      }
+    }
+
+    function renderBridge() {
+      const b = bridgeState || {
+        sourceRunning: false,
+        targetRunning: false,
+        ready: false,
+        sourceUrl: 'http://127.0.0.1:4175',
+        targetUrl: 'http://127.0.0.1:4242',
+        summary: 'Dawn Rider (:4175) sunrise rides & ACL check-ins sync straight into Log Pose (:4242) daily habits.',
+      };
+      const partial = !b.ready && (b.sourceRunning || b.targetRunning);
+      const morningBusy = busyPresets.get('morning') || null;
+
+      bridgeStrip.classList.toggle('ready', Boolean(b.ready));
+      bridgeDot.className = b.ready ? 'dot running' : (partial ? 'dot partial' : 'dot');
+      bridgeStatusEl.className = b.ready
+        ? 'bridge-status ready'
+        : (partial ? 'bridge-status partial' : 'bridge-status');
+      setTextIfChanged(bridgeStatusEl, b.ready ? 'BRIDGE LIVE' : (partial ? '1/2 READY' : 'IDLE'));
+      setTextIfChanged(bridgeDescEl, b.summary);
+
+      bridgeLaunchBtn.hidden = Boolean(b.ready);
+      bridgeLaunchBtn.disabled = Boolean(morningBusy) || stopAllBusy;
+      setTextIfChanged(bridgeLaunchBtn, morningBusy === 'start' ? 'Launching…' : '▶ Launch Bridge');
+
+      bridgeSourceLink.hidden = !b.ready;
+      bridgeTargetLink.hidden = !b.ready;
+      setAttrIfChanged(bridgeSourceLink, 'href', b.sourceUrl || 'http://127.0.0.1:4175');
+      setAttrIfChanged(bridgeTargetLink, 'href', b.targetUrl || 'http://127.0.0.1:4242');
+    }
+
+    function createCardNode(app) {
+      const ver = app.version === 'v3' ? 'v3' : 'v2';
+      const bridgeLabel = app.id === 'dawn-rider-chennai'
+        ? '→ Log Pose'
+        : (app.id === 'log-pose' ? '← Dawn Rider' : '');
+
+      const card = document.createElement('article');
+      card.className = 'card';
+      card.dataset.appId = app.id;
+
+      card.innerHTML = `
+        <div class="card-top">
+          <img class="app-icon" src="${escapeHtml(app.iconUrl)}" alt="${escapeHtml(app.name)}" loading="lazy" />
+          <div class="app-meta">
+            <div class="app-head">
+              <div class="app-title-wrap">
+                <h2 class="app-name" title="${escapeHtml(app.name)}">${escapeHtml(app.name)}</h2>
+                <span class="ver-badge ${ver}">${ver}</span>
+                <span class="port-pill">:${app.port}</span>
+              </div>
+              <span class="status-badge">
+                <span class="dot"></span>
+                <span class="status-text">STOPPED</span>
+              </span>
+            </div>
+            <p class="app-tagline" title="${escapeHtml(app.tagline)}">${escapeHtml(app.tagline)}</p>
+            <div class="app-highlights">
+              <span class="highlights-text">${escapeHtml(app.highlights)}</span>
+              <span class="telemetry-chip" title="Live managed uptime &amp; RAM" hidden></span>
+              <span class="ext-chip" title="Started outside Control Center (protected from blind kill)" hidden>external</span>
+              <span class="lan-warn-chip" title="Exposed on LAN (0.0.0.0). Toggle LAN off for 127.0.0.1 loopback-only." hidden>⚠ LAN Bind (0.0.0.0)</span>
+              ${bridgeLabel ? `<span class="bridge-chip" title="Dawn Rider → Log Pose Bridge">${escapeHtml(bridgeLabel)}</span>` : ''}
+            </div>
+          </div>
+        </div>
+        <div class="card-actions">
+          <button type="button" class="btn-start" data-action="start" data-id="${escapeHtml(app.id)}">▶ Start</button>
+          <button type="button" class="btn-stop" data-action="stop" data-id="${escapeHtml(app.id)}">■ Stop</button>
+          <a class="btn-link btn-open disabled" href="${escapeHtml(app.url)}" target="_blank" rel="noopener noreferrer">↗ Open</a>
+          <button type="button" class="btn-lan" data-action="lan-toggle" data-id="${escapeHtml(app.id)}" hidden>LAN 0.0.0.0</button>
+          <button type="button" class="btn-qr" data-action="lan-qr" data-id="${escapeHtml(app.id)}" hidden>📱 QR</button>
+          <button type="button" class="btn-logs" data-action="logs" data-id="${escapeHtml(app.id)}" title="View last 40 log lines">Logs</button>
+        </div>
+      `;
+
+      const refs = {
+        card,
+        statusBadge: card.querySelector('.status-badge'),
+        statusDot: card.querySelector('.status-badge .dot'),
+        statusText: card.querySelector('.status-text'),
+        telemetryChip: card.querySelector('.telemetry-chip'),
+        extChip: card.querySelector('.ext-chip'),
+        lanWarnChip: card.querySelector('.lan-warn-chip'),
+        startBtn: card.querySelector('button[data-action="start"]'),
+        stopBtn: card.querySelector('button[data-action="stop"]'),
+        openLink: card.querySelector('a.btn-open'),
+        lanToggleBtn: card.querySelector('button[data-action="lan-toggle"]'),
+        qrBtn: card.querySelector('button[data-action="lan-qr"]'),
+        logsBtn: card.querySelector('button[data-action="logs"]'),
+      };
+
+      cardRegistry.set(app.id, refs);
+      appGrid.insertBefore(card, emptyStateEl);
+      return refs;
+    }
+
+    function updateCardNode(refs, app, visible) {
+      refs.card.hidden = !visible;
+      if (!visible) return;
+
+      const isRunning = app.status === 'running';
+      const isStarting = Boolean(app.starting);
+      const isStopping = Boolean(app.stopping);
+      const isBusy = isAppBusy(app.id) || isStarting || isStopping;
+      const lanActive = Boolean(app.supportsLan && (app.lanBound || app.bindLanPref));
+
+      refs.card.classList.toggle('is-running', isRunning);
+      refs.card.classList.toggle('is-lan-warn', lanActive);
+
+      refs.statusBadge.classList.toggle('running', isRunning);
+      refs.statusDot.classList.toggle('running', isRunning);
+      setTextIfChanged(
+        refs.statusText,
+        isStarting ? 'STARTING' : (isStopping ? 'STOPPING' : (isRunning ? 'RUNNING' : 'STOPPED')),
+      );
+
+      const telemetry = formatTelemetry(app);
+      refs.telemetryChip.hidden = !telemetry;
+      if (telemetry) setTextIfChanged(refs.telemetryChip, telemetry);
+
+      refs.extChip.hidden = !app.external;
+
+      refs.lanWarnChip.hidden = !lanActive;
+      if (lanActive) {
+        setTextIfChanged(
+          refs.lanWarnChip,
+          app.lanBound ? '⚠ LAN Bind (0.0.0.0)' : '⚠ LAN Armed (0.0.0.0)',
+        );
+      }
+
+      // Start button
+      refs.startBtn.disabled = isRunning || isBusy || stopAllBusy;
+      setTextIfChanged(
+        refs.startBtn,
+        (isBusy && !isRunning) || isStarting ? 'Starting…' : '▶ Start',
+      );
+
+      // Stop button
+      refs.stopBtn.disabled = (!isRunning && !isStarting) || (isBusy && !isStarting) || stopAllBusy;
+      setTextIfChanged(
+        refs.stopBtn,
+        (isBusy && isRunning) || isStopping ? 'Stopping…' : '■ Stop',
+      );
+      setAttrIfChanged(
+        refs.stopBtn,
+        'title',
+        app.external
+          ? 'External process — requires explicit confirmation & workspace verification'
+          : 'Gracefully stop managed process',
+      );
+
+      // Open link
+      refs.openLink.classList.toggle('disabled', !isRunning);
+      setAttrIfChanged(refs.openLink, 'href', app.url);
+      setAttrIfChanged(refs.openLink, 'title', isRunning ? `Open ${app.url}` : 'Start app first');
+
+      // Opt-in LAN (0.0.0.0) toggle + QR button for mobile-companion apps
+      refs.lanToggleBtn.hidden = !app.supportsLan;
+      if (app.supportsLan) {
+        refs.lanToggleBtn.classList.toggle('active', lanActive);
+        refs.lanToggleBtn.disabled = isBusy || stopAllBusy || Boolean(app.external);
+        setTextIfChanged(refs.lanToggleBtn, lanActive ? 'LAN: 0.0.0.0' : '127.0.0.1');
+        setAttrIfChanged(refs.lanToggleBtn, 'aria-pressed', String(lanActive));
+        setAttrIfChanged(
+          refs.lanToggleBtn,
+          'title',
+          lanActive
+            ? 'Bound/armed for LAN 0.0.0.0 — click to lock back to 127.0.0.1 loopback'
+            : 'Safe loopback-only (127.0.0.1) — click to opt in to LAN 0.0.0.0 + Phone QR',
+        );
+      }
+
+      const showQr = Boolean(app.supportsLan && lanActive && app.lanUrl);
+      refs.qrBtn.hidden = !showQr;
+      if (showQr) {
+        setAttrIfChanged(refs.qrBtn, 'title', `Show Phone QR & LAN URL (${app.lanUrl})`);
+      }
+
+      // Logs button
+      const logLabel = app.logCount > 0 ? `Logs (${app.logCount})` : 'Logs';
+      setTextIfChanged(refs.logsBtn, logLabel);
+    }
+
+    function renderApps() {
+      const runningCount = appsState.filter((a) => a.status === 'running').length;
+      const managedOrStartingCount = appsState.filter((a) => a.managed || a.starting).length;
+      const totalCount = appsState.length || 8;
+
+      runningCounter.classList.toggle('active', runningCount > 0);
+      runningCounterDot.classList.toggle('running', runningCount > 0);
+      setTextIfChanged(runningCounterText, `${runningCount} / ${totalCount} running`);
+      runningCounterRam.hidden = !(totalRamMb > 0);
+      if (totalRamMb > 0) {
+        setTextIfChanged(runningCounterRam, `· ${totalRamMb} MB${ramStale ? '*' : ''}`);
+      }
+
+      // Allow Stop All whenever any managed app is running OR any start/preset is in flight
+      const canStopAll = managedOrStartingCount > 0 || busyPresets.size > 0 || busyAppCounts.size > 0;
+      stopAllBtn.disabled = stopAllBusy || !canStopAll;
+      setTextIfChanged(stopAllBtn, stopAllBusy ? 'Stopping…' : '■ Stop All');
+
+      setTextIfChanged(filterAllBtn, `All (${totalCount})`);
+      setTextIfChanged(filterRunningBtn, `Running (${runningCount})`);
+      filterAllBtn.classList.toggle('active', activeFilter === 'all');
+      filterRunningBtn.classList.toggle('active', activeFilter === 'running');
+      setAttrIfChanged(filterAllBtn, 'aria-selected', String(activeFilter === 'all'));
+      setAttrIfChanged(filterRunningBtn, 'aria-selected', String(activeFilter === 'running'));
+
+      renderPresets();
+      renderBridge();
+
+      const q = searchQuery.trim().toLowerCase();
+      let visibleCount = 0;
+
+      for (const app of appsState) {
+        const refs = cardRegistry.get(app.id) || createCardNode(app);
+        let matches = true;
+        if (activeFilter === 'running' && app.status !== 'running') {
+          matches = false;
+        } else if (q) {
+          const haystack = [
+            app.name,
+            app.id,
+            app.version,
+            String(app.port),
+            app.tagline,
+            app.highlights,
+            app.bridgePeer ? 'bridge' : '',
+            app.supportsLan ? 'lan mobile qr' : '',
+            app.bindHost || '',
+          ].join(' ').toLowerCase();
+          matches = haystack.includes(q);
+        }
+        if (matches) visibleCount += 1;
+        updateCardNode(refs, app, matches);
+      }
+
+      if (visibleCount === 0 && appsState.length > 0) {
+        const msg = activeFilter === 'running' && runningCount === 0
+          ? 'No apps running yet — launch a 1-click preset above or switch back to All.'
+          : `No apps match "${searchQuery}".`;
+        setTextIfChanged(emptyStateEl, msg);
+        emptyStateEl.hidden = false;
+      } else {
+        emptyStateEl.hidden = true;
+      }
+    }
+
+    function applyAuthoritativeSnapshot(data) {
+      if (appsFetchController) {
+        appsFetchController.abort();
+        appsFetchController = null;
+      }
+      appsFetchSeq += 1;
+      if (Array.isArray(data.apps)) appsState = data.apps;
+      if (data.bridge) bridgeState = data.bridge;
+      if (typeof data.totalRamMb === 'number') totalRamMb = data.totalRamMb;
+      if (typeof data.ramStale === 'boolean') ramStale = data.ramStale;
+      renderApps();
+    }
+
+    async function fetchApps({ urgent = false } = {}) {
+      if (urgent && appsFetchController) {
+        appsFetchController.abort();
+      }
+      const controller = new AbortController();
+      appsFetchController = controller;
+      const seq = ++appsFetchSeq;
+
+      try {
+        const res = await fetch('/api/apps', { cache: 'no-store', signal: controller.signal });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        // Discard stale out-of-order response
+        if (seq !== appsFetchSeq) return;
+        appsState = data.apps || [];
+        bridgeState = data.bridge || null;
+        totalRamMb = typeof data.totalRamMb === 'number' ? data.totalRamMb : 0;
+        ramStale = Boolean(data.ramStale);
+        renderApps();
+        const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        setTextIfChanged(syncNote, `Live port probe & telemetry every 3s · updated ${now}`);
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+        throw err;
+      } finally {
+        if (appsFetchController === controller) {
+          appsFetchController = null;
+        }
+      }
+    }
+
+    async function fetchPresets() {
+      try {
+        const res = await fetch('/api/presets', { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (Array.isArray(data.presets) && data.presets.length > 0) {
+          presetsState = data.presets;
+          renderPresets();
+        }
+      } catch {
+        // Fallback to DEFAULT_PRESETS
+      }
+    }
+
+    async function fetchQuota() {
+      try {
+        const res = await fetch('/api/quota', { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        renderQuota(data);
+      } catch {
+        // Non-blocking
+      }
+    }
+
+    async function fetchLogs(appId) {
+      const res = await fetch(`/api/apps/${encodeURIComponent(appId)}/logs`, { cache: 'no-store' });
+      if (!res.ok) return;
+      const data = await res.json();
+      setTextIfChanged(logsModalTitle, `${data.name} — Logs`);
+      const metaParts = [data.status.toUpperCase()];
+      if (data.bindHost) metaParts.push(data.bindHost);
+      if (data.pid) metaParts.push(`PID ${data.pid}`);
+      if (typeof data.uptimeSec === 'number') metaParts.push(`UP ${formatUptime(data.uptimeSec)}`);
+      if (typeof data.ramMb === 'number') metaParts.push(`${data.ramMb} MB`);
+      setTextIfChanged(logsModalSub, metaParts.join(' · '));
+      if (!data.lines || data.lines.length === 0) {
+        logsContent.innerHTML = '<span class="log-empty">No captured output yet. Start this app from Control Center to stream logs here.</span>';
+      } else {
+        const nextLogText = data.lines.join('\n');
+        if (logsContent.textContent !== nextLogText) {
+          logsContent.textContent = nextLogText;
+          logsContent.scrollTop = logsContent.scrollHeight;
+        }
+      }
+    }
+
+    function openQrModal(app) {
+      if (!app || !app.lanUrl) {
+        showToast('No local LAN IPv4 address detected.', 'error');
+        return;
+      }
+      activeQrUrl = app.lanUrl;
+      setTextIfChanged(qrModalTitle, `${app.name} — Phone LAN Access`);
+      setTextIfChanged(qrModalSub, `${app.lanBound ? 'Active' : 'Armed'} on ${app.bindHost}:${app.port}`);
+      qrWarnBanner.innerHTML = app.lanBound
+        ? `⚠ <strong>LAN Bind (0.0.0.0) ACTIVE</strong>: <code>${escapeHtml(app.name)}</code> is reachable by phones on your local Wi-Fi.`
+        : `⚠ <strong>LAN Bind (0.0.0.0) ARMED</strong>: Start <code>${escapeHtml(app.name)}</code> to expose it to phones on your local Wi-Fi.`;
+      qrSvgHost.innerHTML = generateQrSvg(app.lanUrl, 200);
+      setTextIfChanged(qrUrlText, app.lanUrl);
+      qrModal.classList.add('open');
+    }
+
+    function closeQrModal() {
+      activeQrUrl = '';
+      qrModal.classList.remove('open');
+    }
+
+    async function handlePresetToggle(presetId, mode = 'start') {
+      if (!presetId || busyPresets.has(presetId) || stopAllBusy) return;
+      const preset = presetsState.find((p) => p.id === presetId);
+      busyPresets.set(presetId, mode);
+      if (preset) {
+        for (const id of preset.appIds) incBusyApp(id);
+      }
+      renderApps();
+
+      try {
+        const endpoint = mode === 'stop'
+          ? `/api/presets/${encodeURIComponent(presetId)}/stop`
+          : `/api/presets/${encodeURIComponent(presetId)}/start`;
+        const res = await apiPost(endpoint);
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          showToast(data.error || `Failed to ${mode} preset ${presetId}`, 'error');
+        } else {
+          const sum = data.summary || {};
+          const label = data.preset?.name || presetId;
+          if (mode === 'stop') {
+            const extNote = sum.skippedExternal > 0 ? ` (${sum.skippedExternal} external left untouched)` : '';
+            showToast(`Stopped ${label} (${sum.stopped ?? 0}/${sum.total ?? 0})${extNote}`, 'ok');
+          } else if (data.ok) {
+            showToast(`${label} ready (${sum.running ?? 0}/${sum.total ?? 0} running)`, 'ok');
+          } else {
+            showToast(`${label}: ${sum.running ?? 0}/${sum.total ?? 0} running (${sum.failed ?? 0} failed)`, 'error');
+          }
+          if (Array.isArray(data.apps)) {
+            applyAuthoritativeSnapshot(data);
+          }
+        }
+      } catch (err) {
+        showToast(err.message || `Preset ${mode} failed`, 'error');
+      } finally {
+        busyPresets.delete(presetId);
+        if (preset) {
+          for (const id of preset.appIds) decBusyApp(id);
+        }
+        await fetchApps({ urgent: true }).catch(() => {});
+      }
+    }
+
+    async function handleLanToggle(appId) {
+      const app = appsState.find((a) => a.id === appId);
+      if (!app || !app.supportsLan || isAppBusy(appId) || stopAllBusy) return;
+      const nextLan = !(app.lanBound || app.bindLanPref);
+      const needsRestart = app.status === 'running' && app.managed;
+
+      incBusyApp(appId);
+      renderApps();
+      try {
+        const res = await apiPost(`/api/apps/${encodeURIComponent(appId)}/lan`, {
+          bindLan: nextLan,
+          restart: needsRestart,
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) {
+          showToast(data.error || 'Failed to update LAN bind mode', 'error');
+        } else if (nextLan) {
+          const suffix = data.restarted ? ' (restarted on 0.0.0.0)' : ' (armed for next Start)';
+          showToast(`⚠ ${app.name}: LAN Bind (0.0.0.0) enabled${suffix}`, 'ok');
+        } else {
+          const suffix = data.restarted ? ' (restarted on 127.0.0.1)' : '';
+          showToast(`${app.name}: Locked back to 127.0.0.1 loopback${suffix}`, 'ok');
+        }
+      } catch (err) {
+        showToast(err.message || 'LAN mode update failed', 'error');
+      } finally {
+        decBusyApp(appId);
+        await fetchApps({ urgent: true }).catch(() => {});
+      }
+    }
+
+    async function handleAppAction(action, appId) {
+      const app = appsState.find((a) => a.id === appId);
+
+      if (action === 'logs') {
+        activeLogsAppId = appId;
+        logsModal.classList.add('open');
+        await fetchLogs(appId);
+        return;
+      }
+
+      if (action === 'lan-qr') {
+        openQrModal(app);
+        return;
+      }
+
+      if (action === 'lan-toggle') {
+        await handleLanToggle(appId);
+        return;
+      }
+
+      if (stopAllBusy) return;
+      if (isAppBusy(appId) && !(action === 'stop' && app?.starting)) return;
+
+      let payload;
+      if (action === 'stop' && app?.external) {
+        const confirmed = window.confirm(
+          `${app.name} on :${app.port} was started outside Control Center.\n\nOnly processes verified to belong to this workspace will be stopped. Verify & stop external process?`,
+        );
+        if (!confirmed) return;
+        payload = { confirmExternal: true };
+      }
+
+      incBusyApp(appId);
+      renderApps();
+
+      try {
+        const res = await apiPost(`/api/apps/${encodeURIComponent(appId)}/${action}`, payload);
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) {
+          showToast(data.error || `Failed to ${action} ${appId}`, 'error');
+        } else if (action === 'start') {
+          const lanTag = data.bindLan ? ' [⚠ LAN 0.0.0.0]' : '';
+          showToast(`${data.app?.name || appId} is running on :${data.app?.port || ''}${lanTag}`, 'ok');
+        } else if (action === 'stop') {
+          showToast(`Stopped ${data.app?.name || appId}`, 'ok');
+        }
+      } catch (err) {
+        showToast(err.message || 'Request failed', 'error');
+      } finally {
+        decBusyApp(appId);
+        await fetchApps({ urgent: true }).catch(() => {});
+        if (activeLogsAppId === appId) {
+          await fetchLogs(appId).catch(() => {});
+        }
+      }
+    }
+
+    document.addEventListener('click', (event) => {
+      const presetBtn = event.target.closest('button[data-preset]');
+      if (presetBtn) {
+        const mode = presetBtn.dataset.presetAction === 'stop' ? 'stop' : 'start';
+        void handlePresetToggle(presetBtn.dataset.preset, mode);
+        return;
+      }
+      const actionBtn = event.target.closest('button[data-action]');
+      if (actionBtn && appGrid.contains(actionBtn)) {
+        const action = actionBtn.dataset.action;
+        const appId = actionBtn.dataset.id;
+        if (action && appId) {
+          void handleAppAction(action, appId);
+        }
+      }
+    });
+
+    filterAllBtn.addEventListener('click', () => {
+      activeFilter = 'all';
+      renderApps();
+    });
+
+    filterRunningBtn.addEventListener('click', () => {
+      activeFilter = 'running';
+      renderApps();
+    });
+
+    searchInput.addEventListener('input', () => {
+      searchQuery = searchInput.value;
+      searchClearBtn.classList.toggle('visible', searchQuery.length > 0);
+      renderApps();
+    });
+
+    searchClearBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      searchQuery = '';
+      searchClearBtn.classList.remove('visible');
+      renderApps();
+      searchInput.focus();
+    });
+
+    stopAllBtn.addEventListener('click', async () => {
+      if (stopAllBusy) return;
+      stopAllBusy = true;
+      renderApps();
+      try {
+        const res = await apiPost('/api/apps/stop-all');
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) {
+          showToast(data.error || 'Stop All failed', 'error');
+        } else {
+          const stoppedCount = Array.isArray(data.stoppedIds) ? data.stoppedIds.length : 0;
+          const skippedExt = Array.isArray(data.skippedExternalIds) ? data.skippedExternalIds.length : 0;
+          const extSuffix = skippedExt > 0
+            ? ` (${skippedExt} external app${skippedExt === 1 ? '' : 's'} left untouched)`
+            : '';
+          showToast(
+            stoppedCount > 0
+              ? `Stopped ${stoppedCount} managed app${stoppedCount === 1 ? '' : 's'}${extSuffix}`
+              : `All managed apps stopped${extSuffix}`,
+            'ok',
+          );
+          applyAuthoritativeSnapshot(data);
+        }
+      } catch (err) {
+        showToast(err.message || 'Stop All failed', 'error');
+      } finally {
+        stopAllBusy = false;
+        await fetchApps({ urgent: true }).catch(() => {});
+      }
+    });
+
+    function closeLogs() {
+      activeLogsAppId = null;
+      logsModal.classList.remove('open');
+    }
+
+    closeLogsBtn.addEventListener('click', closeLogs);
+    logsModal.addEventListener('click', (e) => {
+      if (e.target === logsModal) closeLogs();
+    });
+
+    closeQrBtn.addEventListener('click', closeQrModal);
+    qrModal.addEventListener('click', (e) => {
+      if (e.target === qrModal) closeQrModal();
+    });
+
+    copyQrUrlBtn.addEventListener('click', async () => {
+      if (!activeQrUrl) return;
+      try {
+        await navigator.clipboard.writeText(activeQrUrl);
+        showToast(`Copied ${activeQrUrl}`, 'ok');
+      } catch {
+        showToast('Copy failed — select URL manually', 'error');
+      }
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (activeLogsAppId) closeLogs();
+        if (qrModal.classList.contains('open')) closeQrModal();
+      }
+    });
+
+    async function refreshTick() {
+      if (document.hidden || refreshInFlight) return;
+      refreshInFlight = true;
+      try {
+        await fetchApps().catch(() => {
+          setTextIfChanged(syncNote, 'Control Center offline — retrying…');
+        });
+        await fetchQuota();
+        if (activeLogsAppId) {
+          await fetchLogs(activeLogsAppId).catch(() => {});
+        }
+      } finally {
+        refreshInFlight = false;
+      }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) void refreshTick();
+    });
+
+    await fetchPresets();
+    await refreshTick();
+    setInterval(() => void refreshTick(), 3000);
+  </script>
+</body>
+</html>
