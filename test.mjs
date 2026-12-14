@@ -213,7 +213,7 @@ test('GET /api/apps returns all 8 projects with v3 fields, safe 127.0.0.1 defaul
     'log-pose',
     'zeroframe',
     'hammonds-arena',
-    'shruti-studio',
+    't-floor',
     'grand-line-stream-kit',
     'merit-gg-india',
     'dawn-rider-chennai',
@@ -251,8 +251,8 @@ test('GET /api/apps returns all 8 projects with v3 fields, safe 127.0.0.1 defaul
 test('CC-01: CSRF & DNS-rebinding protection rejects unauthorized POSTs and bad Host/Origin with 403', async () => {
   // 1. Missing X-Control-Center-Request header (simulates cross-origin no-cors POST)
   const mutatingRoutes = [
-    '/api/apps/shruti-studio/start',
-    '/api/apps/shruti-studio/stop',
+    '/api/apps/t-floor/start',
+    '/api/apps/t-floor/stop',
     '/api/apps/log-pose/lan',
     '/api/apps/stop-all',
     '/api/presets/morning/start',
@@ -1006,15 +1006,15 @@ test('CC-05: Cached icons, resilient mission-status.json, parseTasklistCsvRamMb,
   );
 });
 
-test('Real workspace shruti-studio lifecycle on guaranteed non-colliding port (Start -> Telemetry -> HTTP 200 -> Logs -> Graceful Stop)', async () => {
+test('Real workspace t-floor lifecycle on guaranteed non-colliding port (Start -> Telemetry -> HTTP 200 -> Logs -> Graceful Stop)', async () => {
   const freePort = await getFreePort();
-  const shrutiTemplate = APPS.find((a) => a.id === 'shruti-studio');
-  assert.ok(shrutiTemplate);
+  const tFloorTemplate = APPS.find((a) => a.id === 't-floor');
+  assert.ok(tFloorTemplate);
 
-  const shrutiCtrl = createControlCenterServer({
+  const tFloorCtrl = createControlCenterServer({
     apps: [
       {
-        ...shrutiTemplate,
+        ...tFloorTemplate,
         port: freePort,
         env: { PORT: String(freePort), HOST: '127.0.0.1' },
       },
@@ -1022,11 +1022,11 @@ test('Real workspace shruti-studio lifecycle on guaranteed non-colliding port (S
     presets: [],
   });
 
-  await new Promise((resolve) => shrutiCtrl.server.listen(0, '127.0.0.1', resolve));
-  const shrutiUrl = `http://127.0.0.1:${shrutiCtrl.server.address().port}`;
+  await new Promise((resolve) => tFloorCtrl.server.listen(0, '127.0.0.1', resolve));
+  const tFloorUrl = `http://127.0.0.1:${tFloorCtrl.server.address().port}`;
 
   try {
-    const startRes = await fetch(`${shrutiUrl}/api/apps/shruti-studio/start`, {
+    const startRes = await fetch(`${tFloorUrl}/api/apps/t-floor/start`, {
       method: 'POST',
       headers: CSRF_HEADERS,
     });
@@ -1039,7 +1039,7 @@ test('Real workspace shruti-studio lifecycle on guaranteed non-colliding port (S
     assert.ok(Number.isInteger(startData.pid) && startData.pid > 0);
 
     // Live telemetry check (real Windows tasklist RAM MB)
-    const appsRes = await fetch(`${shrutiUrl}/api/apps`);
+    const appsRes = await fetch(`${tFloorUrl}/api/apps`);
     const appsData = await appsRes.json();
     const liveApp = appsData.apps[0];
     assert.equal(liveApp.status, 'running');
@@ -1058,13 +1058,13 @@ test('Real workspace shruti-studio lifecycle on guaranteed non-colliding port (S
     assert.match(appHtml, /<html|<!doctype html/i);
 
     // Logs check
-    const logsRes = await fetch(`${shrutiUrl}/api/apps/shruti-studio/logs`);
+    const logsRes = await fetch(`${tFloorUrl}/api/apps/t-floor/logs`);
     const logsData = await logsRes.json();
     assert.equal(logsData.ok, true);
     assert.ok(Array.isArray(logsData.lines) && logsData.lines.length > 0);
 
     // Graceful Stop
-    const stopRes = await fetch(`${shrutiUrl}/api/apps/shruti-studio/stop`, {
+    const stopRes = await fetch(`${tFloorUrl}/api/apps/t-floor/stop`, {
       method: 'POST',
       headers: CSRF_HEADERS,
     });
@@ -1075,7 +1075,7 @@ test('Real workspace shruti-studio lifecycle on guaranteed non-colliding port (S
     assert.equal(stopData.app.ramMb, null);
     assert.equal(await probeTcpPort(freePort, 250), false, 'Free port must be closed after Stop');
   } finally {
-    await shrutiCtrl.stopAllManaged();
-    await new Promise((resolve) => shrutiCtrl.server.close(resolve));
+    await tFloorCtrl.stopAllManaged();
+    await new Promise((resolve) => tFloorCtrl.server.close(resolve));
   }
 });
